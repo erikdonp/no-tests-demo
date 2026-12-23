@@ -1,6 +1,6 @@
 import unittest
 
-from shouter import shout
+from shouter import shout, whisper
 
 
 class ShoutTests(unittest.TestCase):
@@ -9,3 +9,6 @@ class ShoutTests(unittest.TestCase):
 
     def test_empty_text(self):
         self.assertEqual(shout(""), "!")
+
+    def test_whisper(self):
+        self.assertEqual(whisper("HI"), "hi...")
