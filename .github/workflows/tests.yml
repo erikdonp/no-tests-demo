@@ -1,0 +1,40 @@
+# One job, "test". It is the required check on main. It fails when
+#   (a) a test fails,
+#   (b) no test ran,
+#   (c) a test file sits where the runner does not look.
+# (a) and (b) come from the runner (Python 3.12+ exits 5 when nothing ran).
+# (c), and (b) on older Pythons, come from scripts/check_tests_ran.py.
+#
+# Do not add `if:` or `continue-on-error` to the job or its steps, and do not pipe the
+# test command (`| tee`): a skipped job counts as passing, and a pipe can hide a failure.
+name: tests
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # `shell: bash` adds `-o pipefail`. Without it GitHub runs plain `bash -e`.
+    shell: bash
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Run the tests
+        run: python -m unittest discover -s tests -v
+      - name: Check that tests really ran
+        run: python scripts/check_tests_ran.py tests
