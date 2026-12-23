@@ -13,4 +13,6 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 PYTHONPATH=src python scripts/check_tests_ran.py tests
 ```
 
+Pull request #1 is not a case. GitHub only lets you require a check after it has run once in the repository, so #1 made the first run. It is closed, not merged.
+
 All content here is made up.
